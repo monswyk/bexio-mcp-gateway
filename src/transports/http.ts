@@ -8,6 +8,7 @@
 import Fastify, { FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { logger } from "../logger.js";
+import { SERVER_VERSION } from "../version.js";
 import { resolveHttpBodyLimit } from "../shared/body-limit.js";
 import { getAllToolDefinitions, createHandlerRegistry } from "../tools/index.js";
 
@@ -45,7 +46,7 @@ export async function createHttpServer(
     return {
       status: "running",
       server: "bexio-mcp-server",
-      version: "2.0.0",
+      version: SERVER_VERSION,
       mode: "http",
     };
   });
@@ -202,7 +203,7 @@ async function handleJsonRpcRequest(
           capabilities: { tools: {} },
           serverInfo: {
             name: "bexio-mcp-server",
-            version: "2.0.0",
+            version: SERVER_VERSION,
           },
         },
       };
