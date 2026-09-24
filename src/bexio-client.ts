@@ -6,7 +6,7 @@
 
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import { logger } from "./logger.js";
-import { McpError } from "./shared/errors.js";
+import { McpError, bexioErrorMessage } from "./shared/errors.js";
 import { fileTooLarge } from "./shared/download-limit.js";
 import {
   BexioConfig,
@@ -65,39 +65,32 @@ export class BexioClient {
           await this.config.onUnauthorized();
           return this.client.request(original);
         }
-        if (error.response) {
-          const status = error.response.status;
-          const data = error.response.data;
-          const baseMessage = data?.message || error.response.statusText;
-          // Flatten Bexio's errors[] / errors{} into the message so the LLM sees the
-          // field-level complaints instead of only "The form could not be saved".
-          let errorsDetail = "";
-          if (Array.isArray(data?.errors) && data.errors.length > 0) {
-            errorsDetail = " " + data.errors
-              .map((e: unknown) => (typeof e === "string" ? e : JSON.stringify(e)))
-              .join(" | ");
-          } else if (data?.errors && typeof data.errors === "object") {
-            errorsDetail = " " + Object.entries(data.errors as Record<string, unknown>)
-              .map(([field, msg]) => `${field}: ${Array.isArray(msg) ? msg.join(", ") : String(msg)}`)
-              .join(" | ");
-          }
-          const method = (error.config?.method || "").toUpperCase();
-          const url = error.config?.url || "";
-          const context = url ? ` [${method} ${url}]` : "";
-          throw McpError.bexioApi(`${baseMessage}${errorsDetail}${context}`, status, {
-            url: error.config?.url,
-            method: error.config?.method,
-            responseData: error.response.data,
-          });
-        } else if (error.request) {
-          throw McpError.bexioApi("No response received from server", undefined, {
-            error: "NETWORK_ERROR",
-          });
-        } else {
-          throw McpError.internal(error.message);
-        }
+        throw BexioClient.toMcpError(error, error?.config?.url, error?.config?.method);
       }
     );
+  }
+
+  /**
+   * Normalize any failed bexio call into an McpError. Every transport path (the shared
+   * v2.0 instance, versioned v3.0/v4.0 calls, multipart upload, binary downloads) goes
+   * through here, so bexio's `errors` details and the status-based recovery hints reach
+   * the caller instead of a bare "Request failed with status code NNN".
+   */
+  private static toMcpError(error: unknown, url?: string, method?: string): McpError {
+    if (error instanceof McpError) return error;
+    if (axios.isAxiosError(error)) {
+      if (error.response) {
+        const message = bexioErrorMessage(error.response.data, error.response.statusText);
+        const context = url ? ` [${(method ?? "").toUpperCase()} ${url}]` : "";
+        return McpError.bexioApi(`${message}${context}`, error.response.status, { url, method });
+      }
+      if (error.request) {
+        return McpError.bexioApi("No response received from server", undefined, {
+          error: "NETWORK_ERROR",
+        });
+      }
+    }
+    return McpError.internal(error instanceof Error ? error.message : String(error));
   }
 
   private async getToken(): Promise<string> {
@@ -150,20 +143,7 @@ export class BexioClient {
       // This call bypasses the shared axios instance's interceptor, so normalize
       // errors to McpError here the same way (status-based recovery hints, and so
       // callers like the payroll module probe can inspect statusCode).
-      if (axios.isAxiosError(error)) {
-        if (error.response) {
-          const message =
-            (error.response.data as { message?: string } | undefined)?.message ||
-            error.response.statusText;
-          throw McpError.bexioApi(message, error.response.status, { url, method });
-        }
-        if (error.request) {
-          throw McpError.bexioApi("No response received from server", undefined, {
-            error: "NETWORK_ERROR",
-          });
-        }
-      }
-      throw McpError.internal(error instanceof Error ? error.message : String(error));
+      throw BexioClient.toMcpError(error, url, method);
     }
   }
 
@@ -2084,19 +2064,8 @@ export class BexioClient {
         filename: `payslip_${employeeId}_${year}_${String(month).padStart(2, "0")}.pdf`,
       };
     } catch (error) {
-      // arraybuffer error bodies arrive as buffers; decode for a useful message.
-      if (axios.isAxiosError(error) && error.response) {
-        let message = error.response.statusText;
-        try {
-          message =
-            (JSON.parse(Buffer.from(error.response.data).toString("utf-8")) as { message?: string })
-              .message ?? message;
-        } catch {
-          // not JSON — keep statusText
-        }
-        throw McpError.bexioApi(message, error.response.status, { url, method: "get" });
-      }
-      throw McpError.internal(error instanceof Error ? error.message : String(error));
+      // arraybuffer error bodies arrive as buffers; bexioErrorMessage decodes them.
+      throw BexioClient.toMcpError(error, url, "get");
     }
   }
 
@@ -2119,22 +2088,28 @@ export class BexioClient {
       filename: data.name,
       contentType: data.content_type,
     });
-    const response = await axios.post("https://api.bexio.com/3.0/files", formData, {
-      headers: {
-        ...formData.getHeaders(),
-        Authorization: `Bearer ${await this.getToken()}`,
-        // Bexio validates Accept strictly on POST /3.0/files and rejects the
-        // axios default ("application/json, text/plain, */*") with HTTP 415.
-        Accept: "application/json",
-      },
-    });
-    return response.data;
+    const url = "https://api.bexio.com/3.0/files";
+    try {
+      const response = await axios.post(url, formData, {
+        headers: {
+          ...formData.getHeaders(),
+          Authorization: `Bearer ${await this.getToken()}`,
+          // Bexio validates Accept strictly on POST /3.0/files and rejects the
+          // axios default ("application/json, text/plain, */*") with HTTP 415.
+          Accept: "application/json",
+        },
+      });
+      return response.data;
+    } catch (error) {
+      throw BexioClient.toMcpError(error, url, "post");
+    }
   }
 
   /** Returns the raw bytes. The transfer is aborted as soon as it exceeds `maxBytes`. */
   async downloadFile(fileId: number, maxBytes: number): Promise<Buffer> {
+    const url = `https://api.bexio.com/3.0/files/${fileId}/download`;
     try {
-      const response = await axios.get<Buffer>(`https://api.bexio.com/3.0/files/${fileId}/download`, {
+      const response = await axios.get<Buffer>(url, {
         responseType: "arraybuffer",
         maxContentLength: maxBytes,
         headers: { Authorization: `Bearer ${await this.getToken()}` },
@@ -2145,7 +2120,7 @@ export class BexioClient {
       if (axios.isAxiosError(error) && !error.response && error.message.startsWith("maxContentLength")) {
         throw fileTooLarge(maxBytes);
       }
-      throw error;
+      throw BexioClient.toMcpError(error, url, "get");
     }
   }
 
