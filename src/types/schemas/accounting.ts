@@ -146,6 +146,7 @@ export type ListVatPeriodsParams = z.infer<typeof ListVatPeriodsParamsSchema>;
 export const GetJournalParamsSchema = z.object({
   start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD").optional(),
   end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD").optional(),
+  account_uuid: z.string().optional(),
   limit: z.number().int().positive().default(100),
   offset: z.number().int().min(0).default(0),
 });

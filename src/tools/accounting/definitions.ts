@@ -340,7 +340,8 @@ export const toolDefinitions: Tool[] = [
   // ===== ACCOUNTING JOURNAL (ACCT-07) =====
   {
     name: "get_journal",
-    description: "Query the accounting journal with optional date range. Returns journal entries for the specified period.",
+    description:
+      "Query the accounting journal for a date range, optionally narrowed to one account. bexio applies the range; limit/offset page the filtered result.",
     annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
@@ -352,6 +353,10 @@ export const toolDefinitions: Tool[] = [
         end_date: {
           type: "string",
           description: "End date filter in YYYY-MM-DD format",
+        },
+        account_uuid: {
+          type: "string",
+          description: "Optional: restrict the journal to a single account, by the account's uuid (from list_accounts).",
         },
         limit: {
           type: "integer",
@@ -371,7 +376,7 @@ export const toolDefinitions: Tool[] = [
   {
     name: "get_account_balances",
     description:
-      "Get account balances (Saldenliste) computed from the accounting journal. Bexio has no native balance endpoint, so balances are derived: balance = sum(debits) - sum(credits) per account over the date range. Defaults to the current business year, which includes opening/carry-forward entries and therefore reflects the current balance. Returns each account with account_no, name, debit/credit totals and balance.",
+      "Get account balances (Saldenliste) computed from the accounting journal. Bexio has no native balance endpoint, so balances are derived: balance = sum(debits) - sum(credits) per account over the date range. The range is filtered server-side and re-checked locally; the response reports scanned_rows, matched_rows, server_side_filter and truncated, so an incomplete scan is visible rather than silently wrong. Passing account_id also narrows the journal query itself to that account. Defaults to the current business year, which includes opening/carry-forward entries and therefore reflects the current balance. Returns each account with account_no, name, debit/credit totals and balance.",
     annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
