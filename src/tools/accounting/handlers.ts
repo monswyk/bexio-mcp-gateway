@@ -124,7 +124,9 @@ export const handlers: Record<string, HandlerFn> = {
         tax_account_id: params.tax_account_id,
         description: params.description,
         amount: params.amount,
-        currency_id: params.currency_id,
+        // bexio answers a bare 422 when a line has no currency; default to the
+        // mandate's base currency rather than assuming id 1.
+        currency_id: params.currency_id ?? (await client.getBaseCurrencyId()),
         currency_factor: params.currency_factor,
       }],
     };

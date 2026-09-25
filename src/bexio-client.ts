@@ -34,6 +34,7 @@ function convertPositionNumbers(positions: Record<string, unknown>[]): Record<st
 export class BexioClient {
   private client: AxiosInstance;
   private config: BexioConfig;
+  private baseCurrencyId?: Promise<number>;
 
   constructor(config: BexioConfig) {
     if (!config.apiToken && !config.getToken) {
@@ -294,6 +295,44 @@ export class BexioClient {
 
   async updateCompanyProfile(data: Record<string, unknown>): Promise<unknown> {
     return this.makeRequest("POST", "/company_profile", undefined, data);
+  }
+
+  /**
+   * The mandate's base currency id. Used as the default currency for manual entries:
+   * bexio rejects a posting line without one, and currency ids are global (1 = CHF,
+   * 2 = EUR, ...), so a hard-coded 1 would book an EUR mandate's entries in CHF.
+   * bexio's spec lists company_profile.base_currency_id, but the live API does not
+   * return it; every journal row carries base_currency_id, so one row is read as the
+   * fallback. Asked once per client; 1 only if both are absent (an empty mandate).
+   */
+  async getBaseCurrencyId(): Promise<number> {
+    const valid = (v: unknown): number | undefined => {
+      const n = Number(v);
+      return Number.isInteger(n) && n > 0 ? n : undefined;
+    };
+    this.baseCurrencyId ??= (async () => {
+      const raw = await this.makeRequest<unknown>("GET", "/company_profile");
+      const profile = (Array.isArray(raw) ? raw[0] : raw) as
+        | { base_currency_id?: unknown; base_currency?: { id?: unknown } }
+        | undefined;
+      const fromProfile = valid(profile?.base_currency_id ?? profile?.base_currency?.id);
+      if (fromProfile) return fromProfile;
+
+      const rows = await this.makeVersionedRequest<Array<{ base_currency_id?: unknown }>>(
+        "3.0", "GET", "accounting/journal", { limit: 1 }
+      );
+      const fromJournal = valid(Array.isArray(rows) ? rows[0]?.base_currency_id : undefined);
+      if (fromJournal) return fromJournal;
+
+      logger.warn("getBaseCurrencyId: no base currency in company profile or journal; defaulting to currency 1.");
+      return 1;
+    })();
+    try {
+      return await this.baseCurrencyId;
+    } catch (err) {
+      this.baseCurrencyId = undefined; // don't cache a failed lookup
+      throw err;
+    }
   }
 
   // ===== PERMISSIONS (v3.0 API; v2.0 /permission returns 404) =====

@@ -269,7 +269,7 @@ export const toolDefinitions: Tool[] = [
         },
         currency_id: {
           type: "integer",
-          description: "Optional currency ID (defaults to company currency)",
+          description: "Currency ID (default: the company's base currency). bexio rejects postings without a currency.",
         },
         currency_factor: {
           type: "number",
