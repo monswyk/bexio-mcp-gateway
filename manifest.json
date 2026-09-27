@@ -33,14 +33,16 @@
       "type": "string",
       "title": "Bexio API Token",
       "description": "Your Bexio API token (the primary company). Get it from Bexio > Settings > API Tokens. Required for authentication.",
-      "required": true
+      "required": true,
+      "sensitive": true
     },
     "additional_tokens": {
       "type": "string",
       "title": "Additional companies (optional)",
       "description": "For multiple Bexio companies (mandates): a comma-separated list of label:token pairs, e.g. 'Acme:token1,Globex:token2'. Generate each token while logged into that company. Then ask the client to switch to Acme, for example in Claude Desktop. Leave empty for a single company.",
       "required": false,
-      "default": ""
+      "default": "",
+      "sensitive": true
     },
     "default_company": {
       "type": "string",
