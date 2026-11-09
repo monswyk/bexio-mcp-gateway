@@ -1979,11 +1979,14 @@ export class BexioClient {
   // Payslip PDF for one employee + period. Binary endpoint, so bypass the JSON
   // helper and request an arraybuffer directly (mirrors downloadFile), then base64.
   async getEmployeePayslipPdf(employeeId: string, year: number, month: number): Promise<unknown> {
-    const url = `https://api.bexio.com/4.0/payroll/employees/${employeeId}/paystub-pdf/${year}/${month}`;
+    // paystub-pdf-download returns the PDF itself (paystub-pdf, deprecated 2026-05-26,
+    // returns JSON). bexio requires Accept: application/json on both and answers 415
+    // to Accept: application/pdf, even though the response is a PDF.
+    const url = `https://api.bexio.com/4.0/payroll/employees/${employeeId}/paystub-pdf-download/${year}/${month}`;
     try {
       const response = await axios.get(url, {
         responseType: "arraybuffer",
-        headers: { Authorization: `Bearer ${await this.getToken()}`, Accept: "application/pdf" },
+        headers: { Authorization: `Bearer ${await this.getToken()}`, Accept: "application/json" },
       });
       const base64 = Buffer.from(response.data).toString("base64");
       return {
