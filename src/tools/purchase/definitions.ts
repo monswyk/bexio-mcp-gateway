@@ -103,7 +103,7 @@ export const toolDefinitions: Tool[] = [
   {
     name: "update_bill",
     description:
-      "Update an existing bill (creditor invoice). This is a SAFE PARTIAL update: the server fetches the current bill, merges your changes, and preserves untouched fields (including document_no), so you only need to send the fields you want to change. EXCEPTION: line_items is replaced wholesale — to change one line you must send the FULL line_items array, or omit line_items to leave them unchanged.",
+      "Update an existing bill (creditor invoice). This is a SAFE PARTIAL update: the server fetches the current bill, merges your changes, and preserves untouched fields (including document_no), so you only need to send the fields you want to change. EXCEPTION: line_items is replaced wholesale — to change one line you must send the FULL line_items array, or omit line_items to leave them unchanged. bexio edits only DRAFT bills: for a BOOKED bill call revert_bill_to_draft first and issue_bill afterwards.",
     annotations: { destructiveHint: false },
     inputSchema: {
       type: "object",
