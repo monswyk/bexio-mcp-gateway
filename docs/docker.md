@@ -169,6 +169,7 @@ The container reads these environment variables. For the secret values, `NAME_FI
 | `BEXIO_REDIRECT_URI` | no | `$PUBLIC_BASE_URL/oauth/callback` | Must match the Bexio app |
 | `BEXIO_ENABLED_CATEGORIES` | no | all | Comma-separated tool categories |
 | `BEXIO_DOWNLOAD_MAX_BYTES` | no | `25000000` | Largest file `download_file` returns, in bytes of the raw file. Larger files fail with an error; see [File downloads](../README.md#file-downloads) |
+| `BEXIO_HTTP_BODY_LIMIT` | no | `26214400` | Largest request in bytes; 25 MiB fits an upload of about 18 MB |
 | `DATA_DIR` | no | `/data` | Location of `connections.enc` |
 | `MCP_CLIENTS_FILE` | no | `/config/clients.json` | Client list |
 | `MCP_SESSION_TTL_MINUTES` | no | `60` | Idle MCP sessions are closed after this time |

@@ -24,6 +24,8 @@ services:
       BEXIO_ENABLED_CATEGORIES: ${BEXIO_ENABLED_CATEGORIES:-}
       # Optional: largest file download_file returns, in bytes (default 25 MB).
       BEXIO_DOWNLOAD_MAX_BYTES: ${BEXIO_DOWNLOAD_MAX_BYTES:-}
+      # Optional: largest request (uploads), in bytes (default 25 MiB).
+      BEXIO_HTTP_BODY_LIMIT: ${BEXIO_HTTP_BODY_LIMIT:-}
       MCP_SESSION_TTL_MINUTES: ${MCP_SESSION_TTL_MINUTES:-60}
     secrets:
       - bexio_client_secret

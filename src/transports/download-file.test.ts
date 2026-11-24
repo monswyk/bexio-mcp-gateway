@@ -30,6 +30,7 @@ interface FakeFile {
 
 const files = new Map<number, FakeFile>();
 let downloads = 0;
+let uploadedBytes = 0;
 let bexioApi: http.Server;
 let gateway: FastifyInstance;
 let client: Client;
@@ -38,6 +39,11 @@ let interceptor: number;
 
 beforeAll(async () => {
   bexioApi = http.createServer((req, res) => {
+    if (req.method === "POST" && req.url === "/3.0/files") {
+      req.on("data", (chunk: Buffer) => (uploadedBytes += chunk.length));
+      req.on("end", () => res.setHeader("Content-Type", "application/json").end('[{"id":8}]'));
+      return;
+    }
     const match = /^\/3\.0\/files\/(\d+)(\/download)?$/.exec(req.url ?? "");
     const file = match ? files.get(Number(match[1])) : undefined;
     if (file && match![2]) {
@@ -151,6 +157,18 @@ function expectContent(result: { isError: boolean; text: string }, original: Buf
   });
   expect(JSON.stringify({ ...data, content_base64: "" })).not.toContain(os.tmpdir());
 }
+
+describe("upload_file through the gateway", () => {
+  it("accepts a file of 18 MB", async () => {
+    const content_base64 = randomBytes(18_000_000).toString("base64");
+    const result = await client.callTool({
+      name: "upload_file",
+      arguments: { name: "scan.pdf", content_base64, content_type: "application/pdf" },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(uploadedBytes).toBeGreaterThan(18_000_000);
+  });
+});
 
 describe("download_file through the gateway", () => {
   it.each([

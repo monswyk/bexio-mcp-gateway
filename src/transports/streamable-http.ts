@@ -22,6 +22,7 @@ import { LABEL_PATTERN } from "../auth/bexio-oidc.js";
 import type { ClientRegistry, GatewayClient } from "../auth/client-config.js";
 import { toolAllowed } from "../auth/client-permissions.js";
 import { safeEqual } from "../auth/crypto.js";
+import { resolveHttpBodyLimit } from "../shared/body-limit.js";
 
 export interface GatewayServerOptions {
   host: string;
@@ -45,7 +46,7 @@ export async function createGatewayServer(options: GatewayServerOptions): Promis
   const sessions = new Map<string, Session>();
   // bodyLimit covers requests only. Responses are not limited here or in the MCP SDK;
   // their size is bounded by BEXIO_DOWNLOAD_MAX_BYTES (see shared/download-limit.ts).
-  const app = Fastify({ logger: false, trustProxy: true, bodyLimit: 10 * 1024 * 1024 });
+  const app = Fastify({ logger: false, trustProxy: true, bodyLimit: resolveHttpBodyLimit() });
 
   // The Remove button is an HTML form. It posts no fields; the label is in the URL.
   // Fastify rejects that content type unless a parser is registered.

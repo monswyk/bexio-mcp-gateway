@@ -8,6 +8,7 @@
 import Fastify, { FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { logger } from "../logger.js";
+import { resolveHttpBodyLimit } from "../shared/body-limit.js";
 import { getAllToolDefinitions, createHandlerRegistry } from "../tools/index.js";
 
 export interface HttpServerOptions {
@@ -29,6 +30,7 @@ export async function createHttpServer(
 
   const app: FastifyInstance = Fastify({
     logger: false, // We use our own logger
+    bodyLimit: resolveHttpBodyLimit(),
   });
 
   // Register CORS for browser and remote clients

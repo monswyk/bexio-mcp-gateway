@@ -45,6 +45,7 @@ docker run -d --name bexio-mcp-gateway \
 | `GATEWAY_ADMIN_KEY` | yes | Password for `/admin`, at least 16 characters |
 | `MCP_CLIENTS_FILE` | no | Defaults to `/config/clients.json`. Point it at `/data/clients.json` so the client list survives a new container. |
 | `BEXIO_DOWNLOAD_MAX_BYTES` | no | Largest file `download_file` returns, in bytes. Default `25000000` (25 MB). See [File downloads](#file-downloads). |
+| `BEXIO_HTTP_BODY_LIMIT` | no | Largest request the gateway accepts, in bytes. Default `26214400` (25 MiB), which fits an upload of about 18 MB. A proxy in front has its own limit. |
 | `PORT` | no | Listen port inside the container. Default `8000`. |
 
 Forward `https://<your-domain>` to that port. Do not buffer `/mcp`: it uses server-sent events.
