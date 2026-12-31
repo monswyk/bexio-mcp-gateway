@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-31
+
+Fixes taken from [upstream](https://github.com/promptpartner/bexio-mcp-server) 2.6.0 and 2.7.0, with their original authors in the git history. The history now includes upstream up to v2.5.0, where this fork started.
+
+### Added
+- `create_bill` lists `vendor_ref`, `exchange_rate`, `base_currency_amount` and `attachment_ids` (upstream 2.7.0, #30). They were passed on before, but clients could not see them.
+- `get_journal` takes `account_uuid` (upstream 2.6.0, #22).
+- The Docker image contains the `LICENSE`.
+
+### Fixed
+- **`edit_item` cleared every field that was not sent.** All edits of the 2.0 API now use POST instead of PUT: `edit_invoice`, `edit_quote`, `edit_order`, `edit_item`, `edit_order_repetition`, `update_note`, `update_additional_address`, `update_contact_group`, `update_salutation`, `update_title` (upstream 2.6.0, #19).
+- `edit_invoice` no longer sends `esr_id` and `qr_invoice_id`, which bexio rejects (upstream 2.6.0, #19).
+- `get_journal` and `get_account_balances` filter by date. bexio ignored the old parameter names. `get_account_balances` also reports `scanned_rows`, `matched_rows` and `server_side_filter` (upstream 2.6.0, #22). Unlike upstream, `get_journal` still returns a plain list.
+- `upload_file` no longer fails with HTTP 415 (upstream 2.6.0, #20, #21).
+- `get_employee_payslip_pdf` no longer fails with HTTP 415 (upstream 2.7.0, #35).
+
 ## [4.0.0] - 2026-12-31
 
 ### Changed

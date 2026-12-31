@@ -45,6 +45,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 COPY --from=build --chown=mcp:mcp /app/dist ./dist
 COPY --from=build --chown=mcp:mcp /app/node_modules ./node_modules
 COPY --from=build --chown=mcp:mcp /app/package.json ./
+COPY --chown=mcp:mcp LICENSE ./
 
 USER mcp
 
