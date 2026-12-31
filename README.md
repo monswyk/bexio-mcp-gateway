@@ -6,6 +6,25 @@ An admin signs in to Bexio once in the browser. After that the gateway refreshes
 
 This is a fork of [promptpartner/bexio-mcp-server](https://github.com/promptpartner/bexio-mcp-server). It is not affiliated with bexio AG.
 
+## How this fork differs from the original
+
+The original is an MCP server for one user, or one trusted network, with one Bexio login configured in its environment. This fork turns it into a gateway that several clients share.
+
+| | Original | This fork |
+|---|---|---|
+| Clients | One client per local process, or HTTP with one optional shared token | Many clients at once, each with its own access key and session |
+| Transport for remote clients | JSON-RPC over plain HTTP | MCP Streamable HTTP |
+| Bexio login | Personal Access Token, or an OAuth token file you provide | An admin signs in once in the browser; the gateway stores the login encrypted and refreshes it |
+| Administration | Environment variables | `/admin` page for Bexio logins and client permissions |
+| Permissions | One setting for the whole server | Create, update and delete can be turned off per client |
+| Traceability | No audit log | One log line per tool call, with the client's name |
+| `download_file` | Files above 64 KB are written to the server's disk; the client gets a path | The client gets the content, up to 25 MB; never a path |
+| `get_journal` with a date range | An object with scan statistics | A plain list |
+
+Fixes from the original are taken over up to version 2.7.1, with their authors in the git history. Its newer features are not included, such as receipts on manual entries, the v4.0 bank payments or the read-only mode. The [changelog](CHANGELOG.md) lists what came from where.
+
+The original's single-user modes still work, see [Single-user mode](#single-user-mode).
+
 ```
 MCP client (client-1) ─┐
 MCP client (client-2) ─┼─ HTTPS + access key ──▶ /mcp ── OAuth ──▶ Bexio API
