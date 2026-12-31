@@ -43,6 +43,8 @@ interface Session {
 export async function createGatewayServer(options: GatewayServerOptions): Promise<FastifyInstance> {
   const { connections, clients } = options;
   const sessions = new Map<string, Session>();
+  // bodyLimit covers requests only. Responses are not limited here or in the MCP SDK;
+  // their size is bounded by BEXIO_DOWNLOAD_MAX_BYTES (see shared/download-limit.ts).
   const app = Fastify({ logger: false, trustProxy: true, bodyLimit: 10 * 1024 * 1024 });
 
   // The Remove button is an HTML form. It posts no fields; the label is in the URL.

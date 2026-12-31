@@ -7,6 +7,7 @@ export type McpErrorCode =
   | "NOT_FOUND"
   | "VALIDATION_ERROR"
   | "BEXIO_API_ERROR"
+  | "FILE_TOO_LARGE"
   | "INTERNAL_ERROR";
 
 export class McpError extends Error {

@@ -44,6 +44,7 @@ docker run -d --name bexio-mcp-gateway \
 | `TOKEN_ENCRYPTION_KEY` | yes | 64 hex characters. Back this up. Lose it and the stored login cannot be read. |
 | `GATEWAY_ADMIN_KEY` | yes | Password for `/admin`, at least 16 characters |
 | `MCP_CLIENTS_FILE` | no | Defaults to `/config/clients.json`. Point it at `/data/clients.json` so the client list survives a new container. |
+| `BEXIO_DOWNLOAD_MAX_BYTES` | no | Largest file `download_file` returns, in bytes. Default `25000000` (25 MB). See [File downloads](#file-downloads). |
 | `PORT` | no | Listen port inside the container. Default `8000`. |
 
 Forward `https://<your-domain>` to that port. Do not buffer `/mcp`: it uses server-sent events.
@@ -103,6 +104,14 @@ If `/admin` shows `reconnect required`, use **Reconnect** on that row. Client ke
 Back up the `/data` volume and `TOKEN_ENCRYPTION_KEY`.
 
 `BEXIO_ENABLED_CATEGORIES` limits which tool groups are registered. Example: `contacts,invoices,quotes,orders,projects,timetracking`. Known groups: `reference`, `company`, `banking`, `projects`, `timetracking`, `accounting`, `purchase`, `files`, `payroll`, `contacts`, `invoices`, `orders`, `quotes`, `payments`, `reminders`, `deliveries`, `items`, `reports`, `users`, `misc`, `notes`, `tasks`, `stock`, `docs`, `positions`.
+
+### File downloads
+
+`download_file` returns the file as `content_base64`, up to `BEXIO_DOWNLOAD_MAX_BYTES`. The limit counts the raw file, before base64. A path on the gateway host is never returned.
+
+Above the limit the call fails with an MCP error (`isError: true`, code `FILE_TOO_LARGE`) that names both sizes, for example `File too large for download_file: 31.2 MB > limit 25 MB`.
+
+Base64 adds a third: a 25 MB file is a response of about 33.4 MB. The gateway sets no limit on responses, so nothing else has to be raised there. A proxy in front of it must let a response of that size through on `/mcp`, and the client must allow enough time for the call. Request limits such as nginx `client_max_body_size` do not apply to downloads. Keep the value below about 350 MB; Node.js cannot build a larger response.
 
 ## Single-user mode
 

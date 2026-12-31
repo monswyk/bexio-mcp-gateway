@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-31
+
+### Changed
+- **`download_file` returns `content_base64` for every file up to 25 MB.** Before, files above 64 KB came back as a path on the gateway host, which clients on other machines cannot read. **`BEXIO_DOWNLOAD_MAX_BYTES`** sets the limit in bytes of the raw file.
+- A file above the limit fails with an MCP error, code `FILE_TOO_LARGE`, that names the file size and the limit.
+
+### Removed
+- **Breaking:** `download_file` no longer returns `file_path` and no longer accepts `output_path`. It does not write files on the gateway host any more.
+- **Breaking:** `BEXIO_DOWNLOAD_INLINE_MAX_BYTES` has no effect. Use `BEXIO_DOWNLOAD_MAX_BYTES`.
+
 ## [3.0.0] - 2026-09-25 — Gateway fork
 
 Fork of [promptpartner/bexio-mcp-server](https://github.com/promptpartner/bexio-mcp-server) 2.5.0.

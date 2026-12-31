@@ -7,6 +7,7 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import { logger } from "./logger.js";
 import { McpError } from "./shared/errors.js";
+import { fileTooLarge } from "./shared/download-limit.js";
 import {
   BexioConfig,
   PaginationParams,
@@ -2035,12 +2036,22 @@ export class BexioClient {
     return response.data;
   }
 
-  async downloadFile(fileId: number): Promise<string> {
-    const response = await axios.get(`https://api.bexio.com/3.0/files/${fileId}/download`, {
-      responseType: "arraybuffer",
-      headers: { Authorization: `Bearer ${await this.getToken()}` },
-    });
-    return Buffer.from(response.data).toString("base64");
+  /** Returns the raw bytes. The transfer is aborted as soon as it exceeds `maxBytes`. */
+  async downloadFile(fileId: number, maxBytes: number): Promise<Buffer> {
+    try {
+      const response = await axios.get<Buffer>(`https://api.bexio.com/3.0/files/${fileId}/download`, {
+        responseType: "arraybuffer",
+        maxContentLength: maxBytes,
+        headers: { Authorization: `Bearer ${await this.getToken()}` },
+      });
+      return response.data;
+    } catch (error) {
+      // axios has no dedicated error code for this; HTTP errors carry a response, this one does not.
+      if (axios.isAxiosError(error) && !error.response && error.message.startsWith("maxContentLength")) {
+        throw fileTooLarge(maxBytes);
+      }
+      throw error;
+    }
   }
 
   async updateFile(fileId: number, data: Record<string, unknown>): Promise<unknown> {
