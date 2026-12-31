@@ -45,7 +45,7 @@ export async function createHttpServer(
   app.get("/", async () => {
     return {
       status: "running",
-      server: "bexio-mcp-server",
+      server: "bexio-mcp-gateway",
       version: SERVER_VERSION,
       mode: "http",
     };
@@ -202,7 +202,7 @@ async function handleJsonRpcRequest(
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
           serverInfo: {
-            name: "bexio-mcp-server",
+            name: "bexio-mcp-gateway",
             version: SERVER_VERSION,
           },
         },

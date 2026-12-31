@@ -1,12 +1,12 @@
 {
-  "name": "@promptpartner/bexio-mcp-server",
-  "version": "4.1.0",
-  "mcpName": "io.github.PromptPartner/bexio-mcp-server",
-  "description": "Complete Swiss accounting integration for Bexio via MCP. Works with any MCP client. 314 tools for invoices, contacts, projects, time tracking, account balances and more.",
+  "name": "@monswyk/bexio-mcp-gateway",
+  "version": "4.2.0",
+  "mcpName": "io.github.monswyk/bexio-mcp-gateway",
+  "description": "Complete Swiss accounting integration for Bexio via MCP. Works with any MCP client. 315 tools for invoices, contacts, projects, time tracking, account balances and more.",
   "main": "dist/index.js",
   "type": "module",
   "bin": {
-    "bexio-mcp-server": "dist/index.js"
+    "bexio-mcp-gateway": "dist/index.js"
   },
   "files": [
     "dist",
@@ -34,11 +34,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/promptpartner/bexio-mcp-server.git"
+    "url": "https://github.com/monswyk/bexio-mcp-gateway.git"
   },
-  "homepage": "https://github.com/promptpartner/bexio-mcp-server#readme",
+  "homepage": "https://github.com/monswyk/bexio-mcp-gateway#readme",
   "bugs": {
-    "url": "https://github.com/promptpartner/bexio-mcp-server/issues"
+    "url": "https://github.com/monswyk/bexio-mcp-gateway/issues"
   },
   "keywords": [
     "mcp",

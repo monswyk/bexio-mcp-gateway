@@ -17,7 +17,7 @@ const desc = (n) => find(n)?.description || "";
 const checks = [
   ["#12 create_iban_payment STANDALONE warning", /STANDALONE/.test(desc("create_iban_payment"))],
   ["#12 create_qr_payment STANDALONE warning", /STANDALONE/.test(desc("create_qr_payment"))],
-  ["#10 download_file documents output_path", /output_path/.test(desc("download_file"))],
+  ["download_file documents its size limit", /BEXIO_DOWNLOAD_MAX_BYTES/.test(desc("download_file"))],
   ["#9 create_bill documents supplier_id/booking_account_id", /supplier_id/.test(desc("create_bill"))],
   ["#9 create_outgoing_payment documents payment_type", /payment_type/.test(desc("create_outgoing_payment"))],
   ["#6 issue_bill documents booking", /BOOKED|bookings/.test(desc("issue_bill"))],

@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.0] - 2026-12-31
+
+Remaining fixes from [upstream](https://github.com/promptpartner/bexio-mcp-server) up to 2.7.1, with their original authors in the git history. New upstream features are not included.
+
+### Added
+- `revert_bill_to_draft` (upstream 2.7.0, #31).
+- `BEXIO_HTTP_BODY_LIMIT` sets the largest request. The default rises from 10 to 25 MiB, enough for uploads of about 18 MB (upstream 2.7.0, #32).
+
+### Changed
+- The project has its own identity: package `@monswyk/bexio-mcp-gateway`, MCP server name `bexio-mcp-gateway`, links to this repository. `PRIVACY.md` and `src/README.md` describe this gateway.
+- `update_bill` refuses a booked bill and names the steps to edit it (upstream 2.7.0, #30).
+- `repetition_id` of the order repetition tools is optional and ignored (upstream 2.6.0).
+
+### Fixed
+- Requests to the 3.0 and 4.0 API, uploads and downloads refresh the Bexio login after a 401, as the 2.0 API already did (upstream 2.7.0).
+- `create_manual_entry` without `currency_id` uses the company's base currency; Bexio rejected it before (upstream 2.6.0, #22).
+- Error messages include Bexio's validation details for all calls (upstream 2.6.0, #19).
+- Contacts and additional addresses take `street_name`, `house_number` and `address_addition`; `address` is split (upstream 2.6.0, #17).
+- `create_task` sends priority and status (upstream 2.7.0).
+- `create_note` no longer sends `is_public` unless set (upstream 2.7.0, #31).
+- `list_contact_sectors`, `search_contact_sectors`, `get_contact_sector`, `list_task_priorities`, `list_task_statuses` and `list_document_settings` no longer return 404 (upstream 2.7.0).
+- `edit_order_repetition` and `delete_order_repetition` use the route that exists (upstream 2.6.0).
+- Tools carry a title and their read-only or destructive hint (upstream 2.6.1).
+- The optional UI panels load and escape Bexio data (upstream 2.6.0).
+- A stdio server whose client died no longer runs at 100% CPU (upstream 2.6.0, #18).
+- HTTP mode reports the real version (upstream 2.6.0).
+- The desktop extension stores tokens as sensitive (upstream 2.6.2).
+
 ## [4.1.0] - 2026-12-31
 
 Fixes taken from [upstream](https://github.com/promptpartner/bexio-mcp-server) 2.6.0 and 2.7.0, with their original authors in the git history. The history now includes upstream up to v2.5.0, where this fork started.

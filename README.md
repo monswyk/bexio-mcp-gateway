@@ -98,7 +98,7 @@ Example for Claude Desktop, which starts a local process and does not call the U
 
 ## Operations
 
-Every tool call is written to the container log as one JSON line, with client, connection, tool, duration and outcome. Arguments and results are not logged.
+Every tool call is written to the container log as one JSON line, with client, connection, tool, duration and outcome. Results and request bodies are not logged; see [PRIVACY.md](PRIVACY.md) for the full list.
 
 If `/admin` shows `reconnect required`, use **Reconnect** on that row. Client keys stay valid. This happens when consent was revoked in Bexio, or when the gateway was offline for more than a year (the refresh token then expires).
 

@@ -1,66 +1,42 @@
-# Privacy Policy
+# Privacy
 
-**@promptpartner/bexio-mcp-server**
+Last updated: December 31, 2026
 
-Last updated: February 2, 2026
+This describes what the bexio-mcp-gateway software stores and sends. Whoever runs the gateway is responsible for the data it processes. The software has no analytics and sends nothing to Monswyk AG or to the authors of the original project.
 
-## Overview
+## What passes through
 
-This MCP (Model Context Protocol) server acts as a pass-through integration between an MCP client and the Bexio API. It does not collect, store, or process personal data independently.
+The gateway forwards requests of MCP clients to the Bexio API and returns the answers. This can be any data the connected Bexio user may see: contacts, invoices, payments, bookings, projects, payroll, documents. It does not store this data. Files are held in memory while they are transferred and are not written to disk.
 
-## Data Handling
+The MCP client receives the answers. If the client works with an AI provider, it may pass them on. That is governed by the client and its provider, not by the gateway.
 
-### What This Server Does
+## What the gateway stores
 
-- **Pass-through only**: All requests are forwarded directly to the Bexio API and responses are returned to the MCP client
-- **No data storage**: The server does not store, log, or retain any business data, personal information, or API responses
-- **No analytics**: The server does not collect usage analytics or telemetry
-- **No third-party sharing**: Data is only transmitted between your MCP client and Bexio's API
+| Where | Content |
+|-------|---------|
+| `connections.enc` in `DATA_DIR` | For each Bexio connection: access and refresh token, granted scopes, company name and ID, email address of the Bexio user, times and status. Encrypted with AES-256-GCM; the key is `TOKEN_ENCRYPTION_KEY`. |
+| `clients.json` | For each client: name, SHA-256 hash of the access key, Bexio connection, allowed actions. The key itself is not stored. |
 
-### API Token
+Removing a connection on `/admin` deletes its entry. Consent can also be revoked in Bexio.
 
-- Your Bexio API token is used solely for authenticating requests to the Bexio API
-- The token is stored only in the MCP client configuration or in environment variables
-- The token is transmitted to Bexio's servers as required for API authentication
-- The server does not log, store, or transmit your token to any other party
+## What the gateway logs
 
-### Data Processed
+The log goes to the container's standard error output. How long it is kept depends on the logging setup of the host.
 
-When you use this server, the following data may be transmitted to Bexio:
+- **Tool calls:** time, client, connection, tool, outcome and duration. For failed calls also the start of the error message, which can quote content of the request.
+- **Requests to Bexio:** method, path and query parameters, for example record IDs or a date range. Request bodies and answers are not logged.
+- **Access:** opened and closed sessions, and the IP address of requests with a missing or wrong key.
 
-- Contact information (names, addresses, emails, phone numbers)
-- Financial data (invoices, quotes, orders, payments)
-- Project and time tracking information
-- Business documents and files
-- Any other data you access or modify through Bexio's API
+Tokens and access keys are never logged.
 
-This data is processed according to [Bexio's Privacy Policy](https://www.bexio.com/en-CH/privacy-policy).
+## Single-user mode
 
-## Open Source
+In the `stdio` and `http` modes the Bexio API token comes from the environment and is not stored by the server.
 
-This server is open source software licensed under the MIT License. You can review the complete source code at:
+## Third parties
 
-https://github.com/promptpartner/bexio-mcp-server
+The gateway connects to Bexio only: `api.bexio.com` and `auth.bexio.com`. See [Bexio's privacy policy](https://www.bexio.com/en-CH/privacy-policy).
 
-## Third-Party Services
+## Questions
 
-This server connects to:
-
-- **Bexio API** (https://api.bexio.com) - Your accounting data is processed according to [Bexio's Privacy Policy](https://www.bexio.com/en-CH/privacy-policy) and [Terms of Service](https://www.bexio.com/en-CH/terms-and-conditions)
-
-## Your Rights
-
-Since this server does not store personal data, data subject requests (access, deletion, etc.) should be directed to:
-
-- **Bexio**: For data stored in your Bexio account - contact Bexio support or use their platform's data management features
-- **Your MCP Client**: For locally stored configuration - manage through your client's settings
-
-## Contact
-
-For questions about this privacy policy or the MCP server:
-
-- **GitHub Issues**: https://github.com/promptpartner/bexio-mcp-server/issues
-
-## Changes
-
-We may update this privacy policy from time to time. Changes will be posted to this repository with an updated "Last updated" date.
+About the software: [GitHub issues](https://github.com/monswyk/bexio-mcp-gateway/issues). About the data in a particular gateway: whoever runs it.

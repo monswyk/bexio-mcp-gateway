@@ -21,7 +21,7 @@ import { registerUIResources } from "./ui-resources.js";
 import { jsonSchemaToZodShape } from "./schema-converter.js";
 import { SERVER_VERSION } from "./version.js";
 
-const SERVER_NAME = "bexio-mcp-server";
+const SERVER_NAME = "bexio-mcp-gateway";
 
 /** Identifies the caller in gateway mode; enables the audit log. */
 export interface SessionContext {
@@ -37,7 +37,7 @@ export interface BexioMcpServerOptions {
   allowTool?: (name: string) => boolean;
 }
 
-// Converting 314 JSON schemas is not free; gateway mode builds one McpServer per session.
+// Converting 315 JSON schemas is not free; gateway mode builds one McpServer per session.
 const inputShapeCache = new Map<string, z.ZodRawShape>();
 
 // Tools that switch the process-global company; a gateway session is bound to one connection.
